@@ -126,8 +126,7 @@ class Emulator:
             try:
                 inst = Instructions(self.fetch())
             except ValueError as e:
-                print(f"{self.registers[CS]:4X}:{self.ip:4X}", e)
-                self.running == False
+                print(f"{self.registers[CS]:04X}:{self.ip:04X}", e)
             if doTrace:
                 self.trace.append((
                     (self.registers[CS],self.ip),
