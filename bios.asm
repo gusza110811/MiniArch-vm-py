@@ -55,9 +55,6 @@ disk_srv {
     cmp dx, 2
     jz write
 
-    cmp dx, 4
-    jz sector
-
     retf
 
     ; ax -> status
@@ -70,9 +67,19 @@ disk_srv {
     }
 
     ; bx <- start of 512 bytes region in memory to write to
-    ; ax -> status (0 = success. 1 = fail)
+    ; ax <- sector (lower word)
+    ; cx <- sector (upper word)
     read {
         push dx
+
+        call sector
+
+        add ax, 1
+        jnc no_carry
+        add cx, 1
+        no_carry:
+        push ax
+        push cx
 
         ; wait
         wait1:
@@ -105,20 +112,31 @@ disk_srv {
             sub cx, 1
         jnz read_loop
 
+        pop cx
+        pop ax
         pop dx
-        mov ax, 0
+        clc
         retf
 
         fail:
-            mov ax, 1
+            stc
             pop dx
         retf
     }
 
     ; bx <- start of 512 bytes region in memory to read from
-    ; ax -> status (0 = success. 1 = fail)
+    ; ax <- sector (lower word)
+    ; cx <- sector (upper word)
     write {
         push dx
+
+        call sector
+        add ax, 1
+        jnc no_carry
+        add cx, 1
+        no_carry:
+        push ax
+        push cx
 
         ; wait
         wait:
@@ -144,20 +162,20 @@ disk_srv {
             sub cx, 1
         jnz write_loop
 
+        pop cx
+        pop ax
         pop dx
-        mov ax, 0
+        clc
         retf
 
         fail:
-            mov ax, 1
+            stc
         retf
     }
 
     ; ax = sector (lower word)
     ; cx = sector (upper word)
     sector {
-        push bx
-
         mov bx, 0x322
         out bx, ax
         mov bx, 0x323
@@ -166,9 +184,7 @@ disk_srv {
         out bx, cx
         mov bx, 0x325
         out bx, ch
-
-        pop bx
-        retf
+        ret
     }
 }
 

@@ -25,6 +25,11 @@ ln -s ~/path/to/repo/main.py ~/.local/bin/ma-vm
 ```
 replace `~/path/to/repo/main.py` with the absolute path to main.py
 
+Assemble the bios (using Miniarch Assembler):
+```bash
+ma-as bios.asm
+```
+
 ## Usage
 
 ```bash
@@ -67,8 +72,7 @@ ma-vm --rom rom-examples/hello_world.bin -d -t
 - **Execution**: Fetch-decode-execute cycle with proper flag handling
 
 ### Memory
-- **Address Space**: 16-bit addressing (64KB)
-- **Segmentation**: CS, DS, SS, ES segments
+- **Address Space**: 20-bit addressing with segmentation
 
 ### I/O Devices
 - **Disk Controller** (ports 0x0320-0x0327): Block device I/O
