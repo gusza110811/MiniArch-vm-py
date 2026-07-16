@@ -176,6 +176,7 @@ disk_srv {
     ; ax = sector (lower word)
     ; cx = sector (upper word)
     sector {
+        push bx
         mov bx, 0x322
         out bx, ax
         mov bx, 0x323
@@ -184,6 +185,7 @@ disk_srv {
         out bx, cx
         mov bx, 0x325
         out bx, ch
+        pop bx
         ret
     }
 }
